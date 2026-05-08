@@ -1,0 +1,54 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/blog.css";
+
+const formatDate = (date) => {
+  const d = new Date(date);
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+
+  return `${year}/${month}/${day}`;
+};
+
+const posts = (await getCollection("blog", ({ data }) => {
+  return data.draft !== true;
+}))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 15);
+---
+
+<BaseLayout title="Blog">
+  <section class="directory">
+    <h1 class="directory-title">Blog</h1>
+
+    {posts.length === 0 ? (
+      <p class="page-note">no blog entries yet.</p>
+    ) : (
+      <>
+        <ul class="entry-list">
+          {posts.map((post) => (
+            <li class="entry-item">
+              <a class="entry-link" href={`/blog/${post.id}`}>
+                {post.data.title}
+              </a>
+
+              <span class="entry-date">{formatDate(post.data.date)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p class="page-note">
+          showing {posts.length} entries.
+        </p>
+
+        <div class="pagination">
+          page:
+          <a href="/blog">1</a>
+        </div>
+      </>
+    )}
+  </section>
+</BaseLayout>

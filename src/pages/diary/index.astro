@@ -1,0 +1,54 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/diary.css";
+
+const formatDate = (date) => {
+  const d = new Date(date);
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+
+  return `${year}/${month}/${day}`;
+};
+
+const entries = (await getCollection("diary", ({ data }) => {
+  return data.draft !== true;
+}))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 15);
+---
+
+<BaseLayout title="Diary">
+  <section class="directory">
+    <h1 class="directory-title">Diary</h1>
+
+    {entries.length === 0 ? (
+      <p class="page-note">no diary entries yet.</p>
+    ) : (
+      <>
+        <ul class="entry-list">
+          {entries.map((entry) => (
+            <li class="entry-item">
+              <a class="entry-link" href={`/diary/${entry.id}`}>
+                {entry.data.title}
+              </a>
+
+              <span class="entry-date">{formatDate(entry.data.date)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p class="page-note">
+          showing {entries.length} entries.
+        </p>
+
+        <div class="pagination">
+          page:
+          <a href="/diary">1</a>
+        </div>
+      </>
+    )}
+  </section>
+</BaseLayout>

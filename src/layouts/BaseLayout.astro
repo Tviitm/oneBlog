@@ -1,0 +1,32 @@
+---
+import "../styles/global.css";
+import Nav from "../components/Nav.astro";
+
+const { title = "my old web" } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{title}</title>
+  </head>
+
+  <body>
+    <div class="wrapper">
+      <div class="topbar">
+        <span class="site-title">{title}</span>
+        <span class="small">last updated: 2026/05/08</span>
+      </div>
+
+      <Nav />
+
+      <main>
+        <slot />
+      </main>
+
+      <hr />
+
+      <p class="small">visitor #000001</p>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/diary.css";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("diary", ({ data }) => {
+    return data.draft !== true;
+  });
+
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const formatDate = (date) => {
+  const d = new Date(date);
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+
+  return `${year}/${month}/${day}`;
+};
+---
+
+<BaseLayout title={entry.data.title}>
+  <article class="post">
+    <h1>{entry.data.title}</h1>
+
+    <p class="page-note">
+      {formatDate(entry.data.date)}
+    </p>
+
+    <hr />
+
+    <Content />
+
+    <hr />
+
+    <p class="page-note">
+      <a href="/diary">back to diary</a>
+    </p>
+  </article>
+</BaseLayout>
